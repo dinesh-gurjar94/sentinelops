@@ -122,7 +122,37 @@ stage('Container Security - Trivy') {
         }
     }
 }
+    }stage('Push to AWS ECR') {
+    steps {
+        sh '''
+            set -eu
+
+            AWS_REGION=ap-south-1
+
+            AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+
+            ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+            ECR_REPOSITORY=sentinelops
+
+            IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${BUILD_NUMBER}"
+
+            echo "Authenticating with AWS ECR"
+
+            aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+
+            echo "Tagging Docker image"
+
+            docker tag "sentinelops:${BUILD_NUMBER}" "$IMAGE_URI"
+
+            echo "Publishing image to AWS ECR"
+
+            docker push "$IMAGE_URI"
+
+            echo "Published successfully: $IMAGE_URI"
+        '''
     }
+}
 
     post {
         success {
