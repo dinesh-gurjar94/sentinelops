@@ -41,7 +41,28 @@ pipeline {
         '''
     }
 }
-
+        stage('SAST - Bandit') {
+    steps {
+        sh '''
+            docker run --rm \
+            -v "$WORKSPACE/application:/app:ro" \
+            -w /app \
+            python:3.12-slim \
+            sh -c "pip install --no-cache-dir bandit==1.8.6 && bandit -r app.py -ll"
+        '''
+    }
+}
+        stage('Dependency Security - pip-audit') {
+    steps {
+        sh '''
+            docker run --rm \
+            -v "$WORKSPACE/application:/app:ro" \
+            -w /app \
+            python:3.12-slim \
+            sh -c "pip install --no-cache-dir pip-audit==2.9.0 && pip-audit -r requirements.txt"
+        '''
+    }
+}
         stage('Automated Testing') {
             steps {
                 sh '''
