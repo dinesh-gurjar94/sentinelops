@@ -1,0 +1,10 @@
+services:
+  stable:
+    build: ./application
+    ports: ['127.0.0.1:5000:5000']
+  faulty:
+    build: ./application
+    ports: ['127.0.0.1:5001:5000']
+    environment:
+      APP_VERSION: v2.0.0
+      FAILURE_RATE: '0.8'

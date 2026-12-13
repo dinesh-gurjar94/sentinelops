@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+.git/
+.env*
+*.pem
+*.key
+
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+*.log
