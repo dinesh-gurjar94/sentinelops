@@ -84,6 +84,44 @@ pipeline {
                 '''
             }
         }
+stage('Container Security - Trivy') {
+    steps {
+        sh '''
+            docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v trivy-cache:/root/.cache/trivy \
+                aquasec/trivy:0.69.3 image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --format json \
+                sentinelops:${BUILD_NUMBER} > trivy-report.json
+
+            docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v trivy-cache:/root/.cache/trivy \
+                aquasec/trivy:0.69.3 image \
+                --scanners vuln \
+                --severity CRITICAL \
+                --exit-code 1 \
+                sentinelops:${BUILD_NUMBER}
+
+            docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v trivy-cache:/root/.cache/trivy \
+                aquasec/trivy:0.69.3 image \
+                --scanners vuln \
+                --severity HIGH \
+                --ignore-unfixed \
+                --exit-code 1 \
+                sentinelops:${BUILD_NUMBER}
+        '''
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'trivy-report.json', allowEmptyArchive: true
+        }
+    }
+}
     }
 
     post {
