@@ -31,6 +31,16 @@ pipeline {
                 '''
             }
         }
+        stage('Secret Scanning - Gitleaks') {
+    steps {
+        sh '''
+            docker run --rm \
+            -v "$WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.24.2 \
+            git /repo --redact --exit-code 1
+        '''
+    }
+}
 
         stage('Automated Testing') {
             steps {
