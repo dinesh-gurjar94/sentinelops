@@ -1,0 +1,15 @@
+apiVersion: v2
+name: sentinelops
+description: Autonomous Incident Recovery and DevSecOps Platform
+
+type: application
+
+version: 0.1.0
+appVersion: "1.0.0"
+
+keywords:
+  - devops
+  - devsecops
+  - kubernetes
+  - monitoring
+  - incident-recovery
