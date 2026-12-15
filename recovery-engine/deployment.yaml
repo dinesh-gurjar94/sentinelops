@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelops-recovery
+  namespace: sentinelops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelops-recovery
+  template:
+    metadata:
+      labels:
+        app: sentinelops-recovery
+    spec:
+      containers:
+        - name: recovery-engine
+          image: sentinelops-recovery:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelops-recovery
+  namespace: sentinelops
+spec:
+  selector:
+    app: sentinelops-recovery
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

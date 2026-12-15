@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sentinelops-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: sentinelops.rules
+      rules:
+        - alert: SentinelOpsHighErrorRate
+          expr: sum(rate(sentinelops_http_requests_total{status=~"5.."}[1m])) > 0.1
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "SentinelOps high HTTP error rate"
+            description: "Application is experiencing excessive HTTP 5xx errors."
