@@ -1,0 +1,34 @@
+name: SentinelOps Security
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install security scanner
+        run: pip install pip-audit
+
+      - name: Audit application dependencies
+        run: |
+          pip-audit -r application/requirements.txt
+
+      - name: Audit recovery engine dependencies
+        run: |
+          pip-audit -r recovery-engine/requirements.txt

@@ -1,0 +1,10 @@
+title = "SentinelOps Secret Scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local Python virtual environments"
+paths = [
+    '''(^|/)\.venv/'''
+]
